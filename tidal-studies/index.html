@@ -35,11 +35,11 @@
     <h1>Waves &amp; sand</h1>
     <div>
       <p>Draw a coastline with two waves, a handful of colors, and a little grain.</p>
-      <p><a href="vdi-test/index.html">Image recovery test</a> · <a href="vdi-test/reference.png">Reference PNG</a></p>
+      <p>The four image recovery test frames contain the same <a href="assets/reference.png">reference PNG</a>.</p>
     </div>
   </div>
   <figure>
-    <div class="picture"><img src="vdi-test/max.png" width="3440" height="1440" alt="Deep blue wave bands bend toward a golden shore"></div>
+    <div class="picture"><img src="assets/headland.png" width="3440" height="1440" alt="Deep blue wave bands bend toward a golden shore"></div>
     <figcaption>Headland · Recovery test level 0 (Max).</figcaption>
   </figure>
   <section class="chapter first" id="waves">
@@ -54,7 +54,7 @@ const band = Math.max(0, Math.min(5,
 const color = palette[band];</code></pre>
     </div>
     <div class="studies">
-      <figure><div class="picture"><img src="vdi-test/high.png" width="3440" height="1440" alt="Coastal wave bands with crisp edges"></div><figcaption>Tideline · Recovery test level 1 (High).</figcaption></figure>
+      <figure><div class="picture"><img src="assets/tideline.png" width="3440" height="1440" alt="Coastal wave bands with crisp edges"></div><figcaption>Tideline · Recovery test level 1 (High).</figcaption></figure>
     </div>
   </section>
   <section class="chapter" id="sand">
@@ -69,12 +69,12 @@ const textured = color.map(channel =>
   Math.max(0, Math.min(255, channel + grain)));</code></pre>
     </div>
     <div class="studies">
-      <figure><div class="picture"><img src="vdi-test/medium.png" width="3440" height="1440" alt="Warm grain across a broad sandbar"></div><figcaption>Sandbar · Recovery test level 2 (Medium).</figcaption></figure>
-      <figure><div class="picture"><img src="vdi-test/low.png" width="3440" height="1440" alt="A textured turquoise tidal inlet"></div><figcaption>Low tide · Recovery test level 3 (Low).</figcaption></figure>
+      <figure><div class="picture"><img src="assets/sandbar.png" width="3440" height="1440" alt="Warm grain across a broad sandbar"></div><figcaption>Sandbar · Recovery test level 2 (Medium).</figcaption></figure>
+      <figure><div class="picture"><img src="assets/low-tide.png" width="3440" height="1440" alt="A textured turquoise tidal inlet"></div><figcaption>Low tide · Recovery test level 3 (Low).</figcaption></figure>
     </div>
   </section>
 </main>
-<footer>Tidal Studies</footer>
+<footer>Reference image adapted from <a href="https://commons.wikimedia.org/wiki/File:PNG_transparency_demonstration_1.png">PNG transparency demonstration</a> by Daniel G., Ed g2s, and CyberShadow. Resized to 512 × 384 under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</footer>
 <div id="viewer" role="dialog" aria-modal="true" aria-label="Full-screen artwork. Press Escape to close." tabindex="-1" hidden>
   <img alt="">
 </div>
