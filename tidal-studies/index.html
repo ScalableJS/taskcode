@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An illustrated guide to drawing wave bands and adding sand texture with a few lines of math.">
+<title>Tidal Studies — Waves & Sand</title>
+<style>
+  :root{color-scheme:dark;--ink:#eaf0e9;--muted:#aebec1;--sea:#8fd5cc;--line:#32424a;--bg:#0d171e}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 "Segoe UI",sans-serif}
+  a{color:inherit;text-underline-offset:.28em}a:hover{color:var(--sea)}:focus-visible{outline:2px solid var(--sea);outline-offset:4px}
+  header,main,footer{width:min(1160px,calc(100% - 48px));margin-inline:auto}
+  header{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid var(--line)}
+  .wordmark{text-decoration:none;font-weight:650;letter-spacing:.08em}nav{display:flex;gap:24px;color:var(--muted)}
+  .hero{display:grid;grid-template-columns:1fr .65fr;gap:50px;align-items:end;padding:66px 0 42px}
+  h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.04;margin:0;letter-spacing:-.04em}
+  h1{font-size:clamp(3.4rem,8vw,6.7rem)}h2{font-size:clamp(2.2rem,5vw,3.6rem)}
+  p{margin:0 0 1em;color:var(--muted)}.hero p{font-size:1.18rem;margin:0 0 .35rem;max-width:35ch}
+  figure{margin:0;min-width:0}.picture{position:relative;background:#284050;border-radius:8px;overflow:hidden}
+  img{display:block;width:100%;height:auto}.picture button{position:absolute;right:12px;bottom:12px}
+  figcaption{padding:10px 0;color:var(--muted);font-size:.9rem}
+  button{font:inherit;color:var(--ink);border:1px solid #6d8388;border-radius:6px;background:#12242de8;cursor:pointer}
+  .expand{display:grid;place-items:center;width:44px;height:44px}.expand:hover{background:#285352}
+  .chapter{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,70px);padding:66px 0;border-top:1px solid var(--line)}
+  .chapter.first{margin-top:44px}.chapter h2{margin-bottom:20px}.chapter p{max-width:57ch}
+  pre{background:#14242d;border:1px solid var(--line);border-radius:6px;color:#b9dfd7;padding:15px 18px;overflow:auto;font-size:.85rem;line-height:1.6;margin:22px 0 0}
+  .studies{display:grid;gap:20px;align-content:start}footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted)}
+  #viewer{position:fixed;z-index:1;inset:0;background:#000;cursor:zoom-out;outline:none}
+  #viewer img{width:100%;height:100%;object-fit:contain}
+  body:has(#viewer:not([hidden])){overflow:hidden}
+  @media(max-width:680px){header,main,footer{width:calc(100% - 32px)}header{gap:12px}nav{gap:14px}.hero,.chapter{grid-template-columns:1fr}.hero{gap:18px;padding:42px 0 26px}.chapter{padding:44px 0}}
+</style>
+<header id="top"><a href="#top" class="wordmark">Tidal Studies</a><nav aria-label="Chapters"><a href="#waves">Waves</a><a href="#sand">Sand</a></nav></header>
+<main>
+  <div class="hero">
+    <h1>Waves &amp; sand</h1>
+    <div>
+      <p>Draw a coastline with two waves, a handful of colors, and a little grain.</p>
+      <p><a href="vdi-test/index.html">Image recovery test</a> · <a href="vdi-test/reference.png">Reference PNG</a></p>
+    </div>
+  </div>
+  <figure>
+    <div class="picture"><img src="vdi-test/max.png" width="3440" height="1440" alt="Deep blue wave bands bend toward a golden shore"></div>
+    <figcaption>Headland · Recovery test level 0 (Max).</figcaption>
+  </figure>
+  <section class="chapter first" id="waves">
+    <div>
+      <h2>Drawing the waves</h2>
+      <p>Start with a vertical gradient. Normalize each pixel’s coordinates to <var>u</var> and <var>v</var> in the range 0 to 1, then bend the gradient with a sine and a cosine. The larger wave sets the outline. The second adds smaller turns.</p>
+      <p>Divide the result into six bands and map them to a palette. Put the darkest blues first, then turquoise, wet sand, and dry sand. Adjust the multipliers inside the waves to change how often the shoreline turns.</p>
+      <pre><code>const height = v + 0.19 * Math.sin(7*u + 4*v)
+                 + 0.15 * Math.cos(12*u - 5*v);
+const band = Math.max(0, Math.min(5,
+  Math.floor((height + 0.15) * 5)));
+const color = palette[band];</code></pre>
+    </div>
+    <div class="studies">
+      <figure><div class="picture"><img src="vdi-test/high.png" width="3440" height="1440" alt="Coastal wave bands with crisp edges"></div><figcaption>Tideline · Recovery test level 1 (High).</figcaption></figure>
+    </div>
+  </section>
+  <section class="chapter" id="sand">
+    <div>
+      <h2>Adding the sand</h2>
+      <p>Give each pixel a small brightness shift. Apply the same shift to red, green, and blue so the grains look like shadows and highlights within the sand. Keep the color channels within the 0–255 range.</p>
+      <p>Use more grain on the dry beach and less in the water. Fixed random seeds make the texture repeatable. Combined with the sharp edge of the shore, the grain gives the flat bands a sense of scale.</p>
+      <pre><code>const strength = band === 5 ? 26
+  : band === 4 ? 17 : 9;
+const grain = (random() - 0.5) * strength;
+const textured = color.map(channel =>
+  Math.max(0, Math.min(255, channel + grain)));</code></pre>
+    </div>
+    <div class="studies">
+      <figure><div class="picture"><img src="vdi-test/medium.png" width="3440" height="1440" alt="Warm grain across a broad sandbar"></div><figcaption>Sandbar · Recovery test level 2 (Medium).</figcaption></figure>
+      <figure><div class="picture"><img src="vdi-test/low.png" width="3440" height="1440" alt="A textured turquoise tidal inlet"></div><figcaption>Low tide · Recovery test level 3 (Low).</figcaption></figure>
+    </div>
+  </section>
+</main>
+<footer>Tidal Studies</footer>
+<div id="viewer" role="dialog" aria-modal="true" aria-label="Full-screen artwork. Press Escape to close." tabindex="-1" hidden>
+  <img alt="">
+</div>
+<script>
+  const viewer = document.querySelector('#viewer');
+  const image = viewer.querySelector('img');
+  const page = document.querySelectorAll('header, main, footer');
+  const icon = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>';
+  let opener, enteredFullscreen = false;
+  function closeViewer() {
+    if (viewer.hidden) return;
+    viewer.hidden = true;
+    enteredFullscreen = false;
+    for (const element of page) element.inert = false;
+    if (document.fullscreenElement === viewer) document.exitFullscreen().catch(() => {});
+    opener.focus();
+  }
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement === viewer) enteredFullscreen = true;
+    else if (enteredFullscreen) closeViewer();
+  });
+  document.addEventListener('keydown', event => {
+    if (viewer.hidden) return;
+    if (event.key === 'Escape') closeViewer();
+    if (event.key === 'Tab') event.preventDefault();
+  });
+  viewer.addEventListener('click', closeViewer);
+  for (const photo of document.querySelectorAll('.picture img')) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'expand';
+    const caption = photo.closest('figure').querySelector('figcaption').textContent;
+    button.setAttribute('aria-label','View full screen: '+caption);
+    button.innerHTML = icon;
+    button.addEventListener('click', () => {
+      opener = button;
+      image.src = photo.src;
+      image.alt = photo.alt;
+      viewer.hidden = false;
+      for (const element of page) element.inert = true;
+      viewer.focus();
+      if(viewer.requestFullscreen) viewer.requestFullscreen().catch(() => {});
+    });
+    photo.parentElement.append(button);
+  }
+</script>
+</html>
